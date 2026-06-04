@@ -1,0 +1,2 @@
+# VEGA
+Bug Bounty Assistant 
