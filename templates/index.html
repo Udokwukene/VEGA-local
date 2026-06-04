@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vega - Bug Bounty Assistant</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <div class="logo">
+                <h1>VEGA</h1>
+                <p>Bug Bounty Assistant</p>
+            </div>
+            <div class="scope-section">
+                <h3>Target Scope</h3>
+                <input type="text" id="target-url" placeholder="https://example.com" />
+                <input type="text" id="program-name" placeholder="Program name (e.g. GitHub)" />
+                <button id="set-scope">Set Scope</button>
+            </div>
+            <div class="tools-section">
+                <h3>Recon Tools</h3>
+                <button class="tool-btn" data-tool="subfinder">Subfinder</button>
+                <button class="tool-btn" data-tool="nmap">Nmap</button>
+                <button class="tool-btn" data-tool="whatweb">WhatWeb</button>
+                <button class="tool-btn" data-tool="nikto">Nikto</button>
+                <button class="tool-btn" data-tool="ffuf">ffuf</button>
+            </div>
+        </div>
+        <div class="main">
+            <div class="chat-window" id="chat-window">
+                <div class="message vega">
+                    <span>Vega</span>
+                    <p>Hello. Set a target scope and I'll begin recon. You can also ask me anything about vulnerabilities, payloads, or reports.</p>
+                </div>
+            </div>
+            <div class="input-area">
+                <textarea id="user-input" placeholder="Ask Vega anything or describe what you found..."></textarea>
+                <button id="send-btn">Send</button>
+            </div>
+        </div>
+    </div>
+    <script src="/static/js/main.js"></script>
+</body>
+</html>
