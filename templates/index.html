@@ -16,7 +16,7 @@
             <div class="scope-section">
                 <h3>Target Scope</h3>
                 <input type="text" id="target-url" placeholder="https://example.com" />
-                <input type="text" id="program-name" placeholder="Program name (e.g. GitHub)" />
+                <input type="text" id="program-name" placeholder="Program name (e.g. GitLab)" />
                 <button id="set-scope">Set Scope</button>
             </div>
             <div class="tools-section">
@@ -26,6 +26,15 @@
                 <button class="tool-btn" data-tool="whatweb">WhatWeb</button>
                 <button class="tool-btn" data-tool="nikto">Nikto</button>
                 <button class="tool-btn" data-tool="ffuf">ffuf</button>
+            </div>
+            <div class="model-section">
+                <h3>Model</h3>
+                <button id="toggle-model">Switch to OpenRouter</button>
+                <p id="model-status">Using: Local (phi4-mini)</p>
+            </div>
+            <div class="actions-section">
+                <h3>Actions</h3>
+                <button id="clear-memory">Clear Memory</button>
             </div>
         </div>
         <div class="main">

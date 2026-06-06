@@ -19,10 +19,15 @@ def init_db():
             timestamp DATETIME DEFAULT CURRENT_TIMESTAMP
         )
     """)
+    cursor.execute("""
+        CREATE INDEX IF NOT EXISTS idx_target
+        ON conversations(target)
+    """)
     conn.commit()
     conn.close()
 
 def save_message(role, message, target=""):
+    message = message[:500] if len(message) > 500 else message
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     cursor.execute(
@@ -32,7 +37,7 @@ def save_message(role, message, target=""):
     conn.commit()
     conn.close()
 
-def get_history(limit=10, target=""):
+def get_history(limit=4, target=""):
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
     if target:
@@ -55,3 +60,13 @@ def clear_history():
     cursor.execute("DELETE FROM conversations")
     conn.commit()
     conn.close()
+
+def get_stats():
+    conn = sqlite3.connect(DB_PATH)
+    cursor = conn.cursor()
+    cursor.execute("SELECT COUNT(*) FROM conversations")
+    total = cursor.fetchone()[0]
+    cursor.execute("SELECT DISTINCT target FROM conversations WHERE target != ''")
+    targets = [row[0] for row in cursor.fetchall()]
+    conn.close()
+    return {"total_messages": total, "targets": targets}

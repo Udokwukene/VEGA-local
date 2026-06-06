@@ -3,18 +3,20 @@ const userInput = document.getElementById('user-input');
 const sendBtn = document.getElementById('send-btn');
 const setScope = document.getElementById('set-scope');
 const toolBtns = document.querySelectorAll('.tool-btn');
+const toggleModel = document.getElementById('toggle-model');
+const modelStatus = document.getElementById('model-status');
+const clearMemory = document.getElementById('clear-memory');
 
 let currentTarget = '';
 let currentProgram = '';
 let isWaiting = false;
+let usingLocal = true;
 
 function formatContent(content) {
-    // Escape HTML first to prevent script injection
     const escaped = content
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;');
-
     return escaped
         .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
         .replace(/`(.*?)`/g, '<code>$1</code>')
@@ -36,31 +38,25 @@ function addMessage(content, sender) {
 async function sendMessage(message) {
     if (isWaiting) return;
     isWaiting = true;
-
     addMessage(message, 'user');
     userInput.value = '';
     sendBtn.disabled = true;
     sendBtn.textContent = '...';
 
-    const thinkingMsg = addMessage('Thinking...', 'vega');
+    const thinking = addMessage('Thinking...', 'vega');
 
     try {
-        const response = await fetch('/chat', {
+        const res = await fetch('/chat', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                message: message,
-                target: currentTarget,
-                program: currentProgram
-            })
+            body: JSON.stringify({ message, target: currentTarget, program: currentProgram })
         });
-
-        const data = await response.json();
-        chatWindow.removeChild(thinkingMsg);
+        const data = await res.json();
+        chatWindow.removeChild(thinking);
         addMessage(data.response, 'vega');
-    } catch (error) {
-        chatWindow.removeChild(thinkingMsg);
-        addMessage('Error connecting to backend. Is Flask running?', 'vega');
+    } catch (e) {
+        chatWindow.removeChild(thinking);
+        addMessage('Error connecting to backend.', 'vega');
     } finally {
         isWaiting = false;
         sendBtn.disabled = false;
@@ -71,28 +67,22 @@ async function sendMessage(message) {
 async function runTool(tool) {
     if (isWaiting) return;
     if (!currentTarget) {
-        addMessage('Set a target scope first before running tools.', 'vega');
+        addMessage('Set a target scope first.', 'vega');
         return;
     }
-
     isWaiting = true;
     sendBtn.disabled = true;
-
     addMessage(`Running ${tool} on ${currentTarget} — this may take a minute...`, 'vega');
 
     try {
-        const response = await fetch('/run-tool', {
+        const res = await fetch('/run-tool', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                tool: tool,
-                target: currentTarget
-            })
+            body: JSON.stringify({ tool, target: currentTarget })
         });
-
-        const data = await response.json();
+        const data = await res.json();
         addMessage(data.response, 'vega');
-    } catch (error) {
+    } catch (e) {
         addMessage('Error running tool.', 'vega');
     } finally {
         isWaiting = false;
@@ -104,12 +94,7 @@ async function runTool(tool) {
 setScope.addEventListener('click', () => {
     const url = document.getElementById('target-url').value.trim();
     const program = document.getElementById('program-name').value.trim();
-
-    if (!url) {
-        addMessage('Please enter a target URL.', 'vega');
-        return;
-    }
-
+    if (!url) { addMessage('Please enter a target URL.', 'vega'); return; }
     currentTarget = url;
     currentProgram = program;
     addMessage(`Scope set. Target: ${url} — Program: ${program || 'unnamed'}. Ready to begin recon.`, 'vega');
@@ -129,7 +114,20 @@ userInput.addEventListener('keydown', (e) => {
 });
 
 toolBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-        runTool(btn.dataset.tool);
-    });
+    btn.addEventListener('click', () => runTool(btn.dataset.tool));
+});
+
+toggleModel.addEventListener('click', async () => {
+    const res = await fetch('/toggle-model', { method: 'POST' });
+    const data = await res.json();
+    usingLocal = !usingLocal;
+    modelStatus.textContent = `Using: ${usingLocal ? 'Local (phi4-mini)' : 'OpenRouter (Llama 3.1)'}`;
+    toggleModel.textContent = usingLocal ? 'Switch to OpenRouter' : 'Switch to Local';
+    addMessage(data.response, 'vega');
+});
+
+clearMemory.addEventListener('click', async () => {
+    const res = await fetch('/clear-memory', { method: 'POST' });
+    const data = await res.json();
+    addMessage(data.response, 'vega');
 });
