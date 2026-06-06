@@ -1,0 +1,6 @@
+venv/
+__pycache__/
+vega_data/
+*.pyc
+*.pyo
+.env
